@@ -1,0 +1,6 @@
+*.t64
+*.prg
+*.d64
+*.crt
+.DS_Store
+__pycache__/

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match Day III Team Builder</title>
+<style>
+:root{--night:#17123a;--panel:#241d56;--line:#4a3fa0;--ink:#f1efff;--dim:#b3abe6;--gold:#bfce72;--grass:#55a049;--red:#d98a83}
+*{box-sizing:border-box}body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 120px}h1{font:700 34px/1.1 ui-monospace,Menlo,Consolas,monospace;color:var(--gold);margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:19px;margin:34px 0 8px}p{margin:0 0 12px;max-width:68ch;color:var(--dim)}p b{color:var(--ink)}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}.main{background:var(--gold);color:#17123a;border-color:var(--gold);font-weight:700;padding:10px 22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:4px;font-size:14px;color:var(--dim)}#lang{position:absolute;top:22px;right:20px}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center;background:var(--panel)}#drop.over{border-color:var(--gold)}#drop.ok{border-style:solid;border-color:var(--grass)}#drop p{margin:0 auto 12px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;margin-top:14px;padding:0;list-style:none}
+.team{position:relative;background:var(--panel);border:1px solid transparent;border-radius:8px}.team.bad{border-color:var(--red)}.team>button:first-child{width:100%;border-color:transparent;background:none;padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:12px}.team>button:first-child:hover{border-color:var(--gold)}
+.star{position:absolute;top:0;right:0;min-height:32px;padding:2px 8px;background:none;border-color:transparent;color:var(--line);font-size:17px}.star[aria-pressed=true]{color:var(--gold)}canvas{image-rendering:pixelated}
+#say{margin:14px 0 0;padding:0;list-style:none}#say li{padding:6px 0;color:var(--red)}#say li.warn{color:var(--dim)}
+#bar{position:fixed;inset:auto 0 0;background:#0f0b2b;border-top:1px solid var(--line);padding:12px 20px}#bar div{max-width:1040px;margin:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}#bar span{color:var(--dim)}
+dialog{background:var(--night);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:760px;width:calc(100% - 24px);padding:22px;max-height:92vh;overflow:auto}dialog::backdrop{background:#000a}dialog h2{margin-top:0}
+.kit{display:grid;gap:8px;border-top:1px solid var(--line);padding:14px 0;margin-top:14px}.ed{display:grid;grid-template-columns:150px 1fr;gap:20px}@media(max-width:640px){.ed{grid-template-columns:1fr}#lang{position:static;margin-bottom:14px}h1{font-size:27px}}
+.shirt{background:#55a049;border-radius:6px;padding:4px}small{color:var(--dim)}
+</style></head><body><main>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="es">Español</option></select>
+<h1>Match Day III</h1><p data-t="intro"></p>
+<h2 data-t="h1"></h2><div id="drop"><p id="copy"></p><input type="file" id="file" hidden><button id="pick" data-t="pick"></button></div>
+<h2 data-t="h2"></h2><p data-t="p2"></p>
+<div class="row"><button id="s0" data-t="s0"></button><button id="s1" data-t="s1"></button><button id="open" data-t="open"></button><button id="save" data-t="save"></button><input type="file" id="setfile" accept=".json" hidden>
+<label><span data-t="title"></span><input id="title" maxlength="20" size="22" autocomplete="off"></label></div>
+<ul id="say" aria-live="polite"></ul><ul id="grid"></ul>
+<h2 data-t="h3"></h2><p data-t="p3"></p><p><small data-t="legal"></small></p>
+</main><div id="bar"><div><button class="main" id="go" disabled data-t="go"></button><span id="state" role="status"></span></div></div>
+<dialog id="dlg"></dialog>
+<script id="data" type="application/octet-stream">/*DATA*/</script>
+<script>/*CPU*/</script><script>/*C64*/</script><script>/*BUILD*/</script>
+<script>
+'use strict';
+const T={en:{intro:'Turns <b>your own copy</b> of Match Day II (1987) into the Match Day III cartridge, with the clubs you choose. Everything happens in this page: nothing is uploaded, and the original game is not included.',
+h1:'1. Your copy of the game',pick:'Choose file',none:'Drop your Match Day II file here (.d64, .t64, .prg or a VICE .vsf snapshot).',reading:'Reading your copy…',good:'Copy recognised: ',badcopy:'I could not find Match Day II in this file. If it is your copy, open it in the VICE emulator, wait for the first menu, save a snapshot (File, Save snapshot image) and drop that file here.',edition:'This is a different edition of Match Day II, with its code laid out in another way. The builder does not support it yet; please try another copy.',close:' This copy has small changes made by whoever released it; they will stay in the cartridge.',nopic:' It has no loading screen, so the title uses our own lettering. If you have another copy with the original picture, drop it here too.',haspic:' It includes the original loading screen.',
+h2:'2. The teams',p2:'There are always 40. Press a team to change it. The star marks the eight that start in the cup and the league; you can change them in the game too.',s0:'European clubs',s1:'Galician clubs',open:'Open a set',save:'Save this set',title:'Subtitle on the intro screen',go:'Download the cartridge',
+h3:'3. Play',p3:'You need a PAL C64 with an EasyFlash-compatible cartridge, or the VICE emulator. Use a joystick in port 2.',legal:'Unofficial fan project, free of charge, not connected with the owners of Match Day II or with any club. Match Day II (1987) is by Jon Ritman, Bernie Drummond and John Darnell. Club names and crests belong to their owners. Saving uses the EasyFlash EAPI by Thomas Giesel.',
+need:'Add your copy of the game first.',ready:'Ready.',done:'Done. Open it in VICE, or copy it to an EasyFlash-compatible cartridge.',fixit:'Something in the teams needs fixing.',star:'Starts in the cup and league',
+count:n=>`There must be 40 teams; this set has ${n}.`,name:n=>`“${n}”: names use up to 12 letters or spaces, no numbers.`,country:n=>`${n}: the place uses up to 12 letters, numbers or spaces.`,twice:n=>`${n} appears twice.`,clash:n=>`${n}: home and away kits look alike, so clashes may not be avoided.`,patterns:n=>`These teams need ${n} different shirt designs and only 21 fit.`,fix:'Simplify a kit for me',fixed:l=>`Slightly changed to make room: ${l.join(', ')}.`,titlee:()=>'The subtitle uses up to 20 letters, numbers or spaces.',start:n=>`Mark eight teams with the star; there are ${n}.`,
+edit:'Change team',swap:'Use a ready-made team',keep:'Or make your own',nm:'Name',ct:'Country or region',cr:'Crest',img:'Use a picture',home:'Home kit',away:'Away kit',colour:'Main colour',base:'Shirt',b0:'Main colour',b1:'Black',dib:'Design',col:'Design colour',pan:'Shorts',med:'Socks',ok:'Save team',no:'Cancel',main:'Main colour',black:'Black',skin:'Light red',grassc:'See-through',badset:'That file is not a team set.',badimg:'That picture could not be read.',kitnote:'The C64 gives each player black, a skin tone and one colour of their own.',needcopy:'Add your copy to see the kits.',
+liso:'Plain',rayas:'Stripes',aros:'Hoops',mitad:'Halves',cuartos:'Quarters',diagonal:'Diagonal halves',franja:'Centre stripe',banda:'Sash',pecho:'Chest band',colours:'Black,White,Red,Cyan,Purple,Green,Blue,Yellow,Orange,Brown,Light red,Dark grey,Grey,Light green,Light blue,Light grey'},
+es:{intro:'Convierte <b>tu propia copia</b> de Match Day II (1987) en el cartucho de Match Day III, con los clubes que elijas. Todo ocurre en esta página: no se sube nada y el juego original no va incluido.',
+h1:'1. Tu copia del juego',pick:'Elegir archivo',none:'Suelta aquí tu archivo de Match Day II (.d64, .t64, .prg o una instantánea .vsf de VICE).',reading:'Leyendo tu copia…',good:'Copia reconocida: ',badcopy:'No encuentro Match Day II en este archivo. Si es tu copia, ábrela en el emulador VICE, espera al primer menú, guarda una instantánea (File, Save snapshot image) y suelta aquí ese archivo.',edition:'Es una edición distinta de Match Day II, con el código colocado de otra forma. El programa aún no la admite; prueba con otra copia.',close:' Esta copia tiene pequeños cambios de quien la publicó; se quedarán en el cartucho.',nopic:' No trae la pantalla de carga, así que la portada usa letras propias. Si tienes otra copia con el dibujo original, suéltala aquí también.',haspic:' Incluye la pantalla de carga original.',
+h2:'2. Los equipos',p2:'Siempre son 40. Pulsa un equipo para cambiarlo. La estrella marca los ocho que empiezan en la copa y la liga; también se pueden cambiar en el juego.',s0:'Clubes europeos',s1:'Clubes gallegos',open:'Abrir un conjunto',save:'Guardar este conjunto',title:'Subtítulo de la presentación',go:'Descargar el cartucho',
+h3:'3. A jugar',p3:'Necesitas un C64 PAL con un cartucho compatible con EasyFlash, o el emulador VICE. Usa un joystick en el puerto 2.',legal:'Proyecto de aficionado, gratuito y no oficial, sin relación con los dueños de Match Day II ni con ningún club. Match Day II (1987) es de Jon Ritman, Bernie Drummond y John Darnell. Los nombres y escudos de los clubes son de sus dueños. El guardado usa la EAPI de EasyFlash, de Thomas Giesel.',
+need:'Añade primero tu copia del juego.',ready:'Listo.',done:'Hecho. Ábrelo en VICE o cópialo a un cartucho compatible con EasyFlash.',fixit:'Hay algo que corregir en los equipos.',star:'Empieza en la copa y la liga',
+count:n=>`Tiene que haber 40 equipos; aquí hay ${n}.`,name:n=>`«${n}»: el nombre admite hasta 12 letras o espacios, sin números ni tildes.`,country:n=>`${n}: el lugar admite hasta 12 letras, números o espacios, sin tildes.`,twice:n=>`${n} está repetido.`,clash:n=>`${n}: las dos equipaciones se parecen, así que pueden confundirse con las del rival.`,patterns:n=>`Estos equipos necesitan ${n} diseños de camiseta y solo caben 21.`,fix:'Simplificar una equipación',fixed:l=>`Retocado un poco para hacer sitio: ${l.join(', ')}.`,titlee:()=>'El subtítulo admite hasta 20 letras, números o espacios, sin tildes.',start:n=>`Marca ocho equipos con la estrella; hay ${n}.`,
+edit:'Cambiar equipo',swap:'Usar un equipo ya hecho',keep:'O crear el tuyo',nm:'Nombre',ct:'País o región',cr:'Escudo',img:'Usar una imagen',home:'Primera equipación',away:'Segunda equipación',colour:'Color principal',base:'Camiseta',b0:'Color principal',b1:'Negra',dib:'Diseño',col:'Color del diseño',pan:'Pantalón',med:'Medias',ok:'Guardar equipo',no:'Cancelar',main:'Color principal',black:'Negro',skin:'Rojo claro',grassc:'Transparente',badset:'Ese archivo no es un conjunto de equipos.',badimg:'No se ha podido leer esa imagen.',kitnote:'El C64 da a cada jugador negro, un tono de piel y un solo color propio.',needcopy:'Añade tu copia para ver las equipaciones.',
+liso:'Lisa',rayas:'Rayas',aros:'Aros',mitad:'Mitades',cuartos:'Cuartos',diagonal:'Mitades en diagonal',franja:'Franja central',banda:'Banda',pecho:'Franja en el pecho',colours:'Negro,Blanco,Rojo,Cian,Morado,Verde,Azul,Amarillo,Naranja,Marrón,Rojo claro,Gris oscuro,Gris,Verde claro,Azul claro,Gris claro'}};
+const $=i=>document.getElementById(i),mk=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p)if(a in e&&a!=='list')e[a]=p[a];else e.setAttribute(a,p[a]);e.append(...k);return e};
+let L=(navigator.language||'en').startsWith('es')?'es':'en',t=T[L],set,mem=null,copyName='',said='',why='',pic=null,PAL;
+const clone=o=>JSON.parse(JSON.stringify(o)),up=s=>s.toUpperCase().normalize('NFD').replace(/N\u0303/g,'Ñ').replace(/[\u0300-\u036f]/g,'');
+function crestCanvas(c,h){const e=MD3.crest(c),k=mk('canvas',{width:144,height:96,role:'img','aria-label':c.name});k.style.height=h+'px';const g=k.getContext('2d'),d=g.createImageData(144,96);for(let i=0;i<6912;i++)if(e[i]<16)for(let q=0;q<2;q++)d.data.set([...PAL[e[i]],255],((i/72|0)*144+(i%72)*2+q)*4);g.putImageData(d,0,0);return k}
+function kitCanvas(col,pat){const k=mk('canvas',{width:52,height:21});k.className='shirt';k.style.height='88px';if(!mem)return mk('small',{textContent:t.needcopy});const g=k.getContext('2d'),sh=mem[1].subarray(0xcf00,0xeb00);[4,24].forEach((f,j)=>MD3.dress(MD3.readSprite(sh,f),pat).forEach((r,y)=>r.forEach((c,x)=>{if(c==='.')return;g.fillStyle=`rgb(${PAL[{'#':0,O:col,o:10}[c]]})`;g.fillRect(j*27+x*2,y,2,1)})));return k}
+function words(){document.documentElement.lang=L;$('lang').value=L;document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=t[e.dataset.t]);$('copy').textContent=mem?t.good+copyName+'.'+(why==='close'?t.close:'')+(pic?t.haspic:t.nopic):said?t[said]:t.none}
+function draw(){
+  words();$('title').value=set.title;const bad=MD3.check(set),hard=bad.filter(b=>b[0]!=='clash');
+  $('say').replaceChildren(...bad.map(([k,v])=>mk('li',{textContent:t[k==='title'?'titlee':k](v),className:k==='clash'?'warn':''})));
+  if(bad.some(b=>b[0]==='patterns'))$('say').append(mk('li',{},mk('button',{textContent:t.fix,onclick:()=>{const l=MD3.simplify(set);draw();$('say').prepend(mk('li',{className:'warn',textContent:t.fixed(l)}))}})));
+  $('grid').replaceChildren(...set.clubs.map((c,i)=>{const on=set.start.includes(c.name);return mk('li',{className:'team'+(hard.some(b=>b[1]===c.name)?' bad':'')},
+    mk('button',{title:t.edit,onclick:()=>edit(i)},crestCanvas(c,64),c.name),
+    mk('button',{className:'star',textContent:'★',title:t.star,'aria-label':t.star+': '+c.name,'aria-pressed':String(on),onclick:()=>{set.start=on?set.start.filter(n=>n!==c.name):[...set.start,c.name];draw();document.querySelectorAll('.star')[i].focus()}}))}));
+  $('go').disabled=!mem||hard.length>0;$('state').textContent=!mem?t.need:hard.length?t.fixit:t.ready}
+function edit(i){
+  const c=clone(set.clubs[i]),pool=new Map();for(const s of[0,1])for(const x of MD3.preset(s).clubs)pool.set(x.name,x);const was=c.name,names=t.colours.split(','),d=$('dlg');
+  const apply=n=>{set.start=set.start.map(x=>x===was?n.name:x);set.clubs[i]=n;d.close();draw();document.querySelectorAll('.team>button:first-child')[i].focus()};
+  const sel=(label,opts,val,fn)=>{const s=mk('select',{},...opts.map(([v,n])=>mk('option',{value:v,textContent:n,selected:String(v)===String(val)})));s.onchange=()=>{fn(s.value);view()};return mk('label',{},label,s)};
+  const kit=(h,ck,kk)=>{const p=c[kk],two=[['O',t.main],['#',t.black]],set1=(n,v)=>{p[n]=v;if(n===1&&v==='liso')p[2]='#';if(n===1&&v!=='liso'&&(p[2]===(p[0]==='#'?'#':'O')))p[2]=p[0]==='#'?'O':'#'};
+    return mk('div',{className:'kit'},mk('b',{textContent:h}),mk('div',{className:'row'},kitCanvas(c[ck],p),sel(t.colour,names.map((n,k)=>[k,n]).filter(x=>x[0]>0),c[ck],v=>c[ck]=+v),sel(t.base,[['O',t.b0],['#',t.b1]],p[0],v=>set1(0,v)),
+      sel(t.dib,['liso','rayas','aros','mitad','cuartos','diagonal','franja','banda','pecho'].map(x=>[x,t[x]]),p[1],v=>set1(1,v)),...(p[1]==='liso'?[]:[sel(t.col,[['#',t.black],['O',t.main],['o',t.skin],['.',t.grassc]],p[2],v=>set1(2,v))]),sel(t.pan,two,p[3],v=>set1(3,v)),sel(t.med,two,p[4],v=>set1(4,v))))};
+  function view(){
+    const f=mk('input',{type:'file',accept:'image/*',hidden:true}),err=mk('p',{role:'alert'});f.onchange=async()=>{try{c.pixels=await picture(f.files[0]);view()}catch(e){err.textContent=t.badimg}};
+    const nm=mk('input',{value:c.name,maxLength:12,size:14,oninput(){if(!c.crest&&!c.pixels)c.crest=was;c.name=up(this.value).trim()}}),ct=mk('input',{value:c.country||'',maxLength:12,size:14,oninput(){c.country=up(this.value).trim()}});
+    const used=new Set(set.clubs.map(x=>x.name)),pick=mk('select',{},mk('option',{value:'',textContent:'—'}),...[...pool.values()].filter(x=>!used.has(x.name)||x.name===was).sort((a,b)=>a.name<b.name?-1:1).map(x=>mk('option',{value:x.name,textContent:`${x.name} (${x.country})`})));pick.onchange=()=>pick.value&&apply(clone(pool.get(pick.value)));
+    d.replaceChildren(mk('h2',{textContent:t.edit+': '+was}),mk('label',{},t.swap,pick),mk('h2',{textContent:t.keep,style:'margin-top:22px'}),
+      mk('div',{className:'ed'},mk('div',{},crestCanvas(c,96),mk('button',{textContent:t.img,onclick:()=>f.click()}),f),mk('div',{className:'row'},mk('label',{},t.nm,nm),mk('label',{},t.ct,ct))),
+      kit(t.home,'home','homeKit'),kit(t.away,'away','awayKit'),mk('p',{textContent:t.kitnote}),err,mk('div',{className:'row'},mk('button',{className:'main',textContent:t.ok,onclick:()=>apply(c)}),mk('button',{textContent:t.no,onclick:()=>d.close()})))}
+  view();d.showModal()}
+async function picture(file){ // any image -> 72x96 crest in the C64 palette
+  const b=await createImageBitmap(file),k=mk('canvas',{width:b.width,height:b.height}),g=k.getContext('2d');g.drawImage(b,0,0);const q=g.getImageData(0,0,b.width,b.height).data;let x0=1e9,x1=-1,y0=1e9,y1=-1;
+  for(let y=0;y<b.height;y++)for(let x=0;x<b.width;x++)if(q[(y*b.width+x)*4+3]>100){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(x1<0)throw Error('empty');
+  const w=x1-x0+1,h=y1-y0+1,e=Math.min(94/h,140/w),H=Math.max(1,Math.round(h*e)),W=Math.max(1,Math.round(w*e/2)),o=new Uint8Array(6912).fill(16),oy=(96-H)>>1,ox=(72-W)>>1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const n=new Array(16).fill(0);let a=0,s=0;const ya=y0+Math.floor(y*h/H),yb=Math.max(ya+1,y0+Math.floor((y+1)*h/H)),xa=x0+Math.floor(x*w/W),xb=Math.max(xa+1,x0+Math.floor((x+1)*w/W));
+    for(let yy=ya;yy<yb;yy++)for(let xx=xa;xx<xb;xx++){const i=(yy*b.width+xx)*4;s++;if(q[i+3]<=128)continue;a++;n[near(q[i],q[i+1],q[i+2])]++}if(a>=s/2)o[(oy+y)*72+ox+x]=n.indexOf(Math.max(...n))}
+  return MD3.encodeCrest(o)}
+function near(r,g,b){ // hue first: plain distance turns the C64's muted palette grey
+  const M=Math.max(r,g,b)/255,m=Math.min(r,g,b)/255,d=M-m,s=M?d/M:0,l=(.3*r+.59*g+.11*b)/255;if(s<=.28||M<=.2||(l>.8&&s<.35))return l>.8?1:l>.55?15:l>.36?12:l>.2?11:0;
+  r/=255;g/=255;b/=255;let h=(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60;if(h<14||h>=335)return s<.5&&l>.55?10:2;if(h<34)return l>.62?7:8;if(h<72)return l<.35?9:7;if(h<170)return 5;if(h<205)return l<.35?6:3;if(h<255)return l>.5?14:6;return 4}
+function download(data,name,type){const a=mk('a',{href:URL.createObjectURL(new Blob([data],{type})),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+async function take(f){if(!f)return;said='reading';$('copy').textContent=t.reading;await new Promise(r=>setTimeout(r,60));const r=f.size<4e6?MD3.read(new Uint8Array(await f.arrayBuffer())):{why:'unknown'};let bad='';
+  if(r.images){mem=r.images;copyName=f.name;why=r.why;if(r.picture)pic=r.picture;else if(pic)mem=MD3.withPicture(mem,pic)}else if(r.picture&&mem&&!pic){pic=r.picture;mem=MD3.withPicture(mem,pic)}else{if(r.picture)pic=r.picture;bad=r.why==='edition'?'edition':'badcopy'}
+  said=mem?'':bad;$('drop').className=mem?'ok':'';draw();if(bad)$('copy').textContent=t[bad]}
+const file=s=>s.title.toLowerCase().replace(/ñ/g,'n').replace(/[^a-z0-9]+/g,'-');
+(async()=>{
+  const z=Uint8Array.from(atob($('data').textContent.trim()),c=>c.charCodeAt(0));const D=MD3.load(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json());PAL=D.pal;set=MD3.preset(0);
+  $('lang').onchange=e=>{L=e.target.value;t=T[L];draw()};$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
+  for(const e of['dragover','dragleave','drop'])addEventListener(e,x=>{x.preventDefault();$('drop').classList.toggle('over',e==='dragover');if(e==='drop')take(x.dataTransfer.files[0])});
+  $('s0').onclick=()=>{set=MD3.preset(0);draw()};$('s1').onclick=()=>{set=MD3.preset(1);draw()};$('title').onchange=e=>{set.title=up(e.target.value).trim();draw()};
+  $('save').onclick=()=>download(JSON.stringify({format:'matchday3-teams',version:1,...set},null,1),file(set)+'.json','application/json');$('open').onclick=()=>$('setfile').click();
+  $('setfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';try{const s=JSON.parse(await f.text());if(s.format!=='matchday3-teams')throw 0;const n=MD3.clean(s);n.clubs.forEach(MD3.crest);set=n;draw()}catch(x){$('say').replaceChildren(mk('li',{textContent:t.badset}))}};
+  $('go').onclick=()=>{const c=MD3.build(mem,set);download(c,'matchday3-'+file(set)+'.crt','application/octet-stream');$('state').textContent=t.done};draw()})();
+</script></body></html>
