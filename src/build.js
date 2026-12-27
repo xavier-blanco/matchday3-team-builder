@@ -275,7 +275,7 @@ const MD3 = (() => {
     if (set.start.length !== 8 || new Set(set.start).size !== 8 || set.start.some(s => !names.includes(s))) e.push(['start', set.start.length]);
     return e;
   }
-  const preset = i => { const s = D.sets[i]; return { title: s.title, start: s.start.slice(), clubs: s.clubs.map(([name, country, home, homeKit, away, awayKit]) => ({ name, country, home, homeKit, away, awayKit })) }; };
+  const preset = i => { const s = D.sets[i]; if (!s) return clean(D.nations[i - D.sets.length]); return { title: s.title, start: s.start.slice(), clubs: s.clubs.map(([name, country, home, homeKit, away, awayKit]) => ({ name, country, home, homeKit, away, awayKit })) }; };
   function simplify(set) { // over 21 designs: swap the rarest one for its closest relative, ready-made teams first
     const own = new Set(D.sets.flatMap(s => s.clubs.map(c => c[0]))), changed = new Set(), w = [8, 5, 3, 2, 1], key = p => p.join();
     for (let pats; (pats = patterns(set.clubs)).length > 21;) {

@@ -8,7 +8,7 @@ Turn **your own copy** of *Match Day II* (Commodore 64, 1987) into *Match Day II
 
 1. Download `matchday3-builder.html` and open it in your browser. It works offline: nothing is installed and nothing is uploaded.
 2. Drop in your copy of Match Day II (`.d64`, `.t64` or `.prg`).
-3. Pick the European or Galician clubs, mix them, or make your own: name, kits and a crest from any picture.
+3. Pick a ready-made set (European clubs, Galician clubs, England, France, Germany, Italy, Netherlands, Portugal or Spain), mix them, or make your own: name, kits and a crest from any picture.
 4. Download the `.crt` and play it in VICE or on a PAL C64 with an EasyFlash-compatible cartridge.
 
 You can save your teams as a small file and share it. The page is in English and Spanish.
